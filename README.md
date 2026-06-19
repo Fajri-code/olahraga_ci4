@@ -1,61 +1,203 @@
-# CodeIgniter 4 Framework
+# 🏟️ Sport Center — Sistem Booking Lapangan Olahraga
 
-## What is CodeIgniter?
+Aplikasi web sistem reservasi lapangan olahraga berbasis **CodeIgniter 4** dan **Bootstrap 5**. Mendukung booking lapangan Futsal, Badminton, dan Mini Soccer dengan sistem pembayaran dan verifikasi admin.
 
-CodeIgniter is a PHP full-stack web framework that is light, fast, flexible and secure.
-More information can be found at the [official site](https://codeigniter.com).
+---
 
-This repository holds the distributable version of the framework.
-It has been built from the
-[development repository](https://github.com/codeigniter4/CodeIgniter4).
+## ✨ Fitur
 
-More information about the plans for version 4 can be found in [CodeIgniter 4](https://forum.codeigniter.com/forumdisplay.php?fid=28) on the forums.
+### 👤 User (Publik)
+- Landing page modern
+- Booking lapangan tanpa perlu login
+- Pilih slot waktu real-time (sistem warna seperti tiket bioskop)
+- Halaman pembayaran (Transfer Bank / QRIS)
+- Upload bukti transfer
+- Countdown timer batas waktu pembayaran
+- Cek status booking by kode booking
+- Batalkan booking sendiri dengan refund policy H-1
 
-You can read the [user guide](https://codeigniter.com/user_guide/)
-corresponding to the latest version of the framework.
+### 🔧 Admin
+- Dashboard dengan statistik & grafik
+- Kelola lapangan (CRUD)
+- Kelola booking (konfirmasi / tolak / batalkan)
+- Lihat bukti transfer
+- Tandai refund selesai
+- Jadwal lapangan (tampilan kalender & tabel)
+- Riwayat booking dengan filter + export PDF & Excel
+- Notifikasi email otomatis
 
-## Important Change with index.php
+### ⚙️ Sistem
+- Anti double booking
+- Auto cancel jika melewati deadline pembayaran (24 jam)
+- Refund policy H-1
+- Notifikasi email (booking dibuat, dikonfirmasi, ditolak, dibatalkan)
 
-`index.php` is no longer in the root of the project! It has been moved inside the *public* folder,
-for better security and separation of components.
+---
 
-This means that you should configure your web server to "point" to your project's *public* folder, and
-not to the project root. A better practice would be to configure a virtual host to point there. A poor practice would be to point your web server to the project root and expect to enter *public/...*, as the rest of your logic and the
-framework are exposed.
+## 🔄 Alur Booking
 
-**Please** read the user guide for a better explanation of how CI4 works!
+```
+User isi form → Pilih lapangan & slot waktu
+      ↓
+Booking dibuat → Status: Menunggu Pembayaran
+      ↓
+User transfer → Upload bukti
+      ↓
+Status: Menunggu Verifikasi
+      ↓
+Admin verifikasi bukti transfer
+      ↓
+Dikonfirmasi ✅  atau  Ditolak ❌ (upload ulang)
+```
 
-## Repository Management
+---
 
-We use GitHub issues, in our main repository, to track **BUGS** and to track approved **DEVELOPMENT** work packages.
-We use our [forum](http://forum.codeigniter.com) to provide SUPPORT and to discuss
-FEATURE REQUESTS.
+## 📋 Status Booking
 
-This repository is a "distribution" one, built by our release preparation script.
-Problems with it can be raised on our forum, or as issues in the main repository.
+| Status | Keterangan |
+|--------|------------|
+| Menunggu Pembayaran | Booking dibuat, belum bayar |
+| Menunggu Verifikasi | Bukti sudah diupload |
+| Dikonfirmasi | Pembayaran terverifikasi |
+| Ditolak | Bukti tidak valid, bisa upload ulang |
+| Dibatalkan - Refund | Dibatalkan ≥ H-1, uang dikembalikan |
+| Dibatalkan - No Refund | Dibatalkan < H-1 |
+| Dibatalkan | Belum bayar, langsung batal |
 
-## Contributing
+---
 
-We welcome contributions from the community.
+## 🛠️ Teknologi
 
-Please read the [*Contributing to CodeIgniter*](https://github.com/codeigniter4/CodeIgniter4/blob/develop/CONTRIBUTING.md) section in the development repository.
+- **Backend:** CodeIgniter 4 (PHP 8.2)
+- **Frontend:** Bootstrap 5, Bootstrap Icons
+- **Database:** MySQL
+- **Kalender:** FullCalendar v6
+- **Email:** SMTP (Gmail)
 
-## Server Requirements
+---
 
-PHP version 8.2 or higher is required, with the following extensions installed:
+## 🚀 Instalasi
 
-- [intl](http://php.net/manual/en/intl.requirements.php)
-- [mbstring](http://php.net/manual/en/mbstring.installation.php)
+### 1. Clone repository
+```bash
+git clone https://github.com/Fajri-code/olahraga_ci4.git
+cd olahraga_ci4
+```
 
-> [!WARNING]
-> - The end of life date for PHP 7.4 was November 28, 2022.
-> - The end of life date for PHP 8.0 was November 26, 2023.
-> - The end of life date for PHP 8.1 was December 31, 2025.
-> - If you are still using below PHP 8.2, you should upgrade immediately.
-> - The end of life date for PHP 8.2 will be December 31, 2026.
+### 2. Install dependencies
+```bash
+composer install
+```
 
-Additionally, make sure that the following extensions are enabled in your PHP:
+### 3. Setup environment
+```bash
+cp env .env
+```
+Edit file `.env`:
+```
+CI_ENVIRONMENT = development
+app.baseURL = 'http://localhost/olahraga_ci4/public/'
 
-- json (enabled by default - don't turn it off)
-- [mysqlnd](http://php.net/manual/en/mysqlnd.install.php) if you plan to use MySQL
-- [libcurl](http://php.net/manual/en/curl.requirements.php) if you plan to use the HTTP\CURLRequest library
+database.default.hostname = localhost
+database.default.database = db_olahraga
+database.default.username = root
+database.default.password =
+database.default.DBDriver = MySQLi
+
+SMTP_HOST = smtp.gmail.com
+SMTP_USER = emailkamu@gmail.com
+SMTP_PASS = app-password-gmail
+SMTP_PORT = 587
+```
+
+### 4. Buat database
+```bash
+# Buat database db_olahraga di phpMyAdmin
+# Lalu jalankan migration
+php spark migrate
+```
+
+### 5. Import data lapangan
+Jalankan SQL berikut di phpMyAdmin:
+```sql
+INSERT INTO lapangan (nama_lapangan, jenis_olahraga, harga_per_jam, status, created_at, updated_at) VALUES
+('Futsal A - Premium',              'Futsal',      200000, 'Tersedia', NOW(), NOW()),
+('Futsal B - Standard',             'Futsal',      150000, 'Tersedia', NOW(), NOW()),
+('Futsal C - Economy',              'Futsal',      120000, 'Tersedia', NOW(), NOW()),
+('Badminton Court A - VIP',         'Badminton',    75000, 'Tersedia', NOW(), NOW()),
+('Badminton Court B - Premium',     'Badminton',    65000, 'Tersedia', NOW(), NOW()),
+('Badminton Court C - Standard',    'Badminton',    60000, 'Tersedia', NOW(), NOW()),
+('Badminton Court D - Standard',    'Badminton',    60000, 'Tersedia', NOW(), NOW()),
+('Badminton Court E - Economy',     'Badminton',    50000, 'Tersedia', NOW(), NOW()),
+('Mini Soccer A - FIFA Standard',   'Mini Soccer', 350000, 'Tersedia', NOW(), NOW()),
+('Mini Soccer B - Premium',         'Mini Soccer', 300000, 'Tersedia', NOW(), NOW()),
+('Mini Soccer C - Standard',        'Mini Soccer', 250000, 'Tersedia', NOW(), NOW());
+```
+
+### 6. Jalankan server
+```bash
+php spark serve
+# atau akses via XAMPP: http://localhost/olahraga_ci4/public/
+```
+
+---
+
+## 🔐 Akses Admin
+
+| Field | Value |
+|-------|-------|
+| URL | `/login` |
+| Username | `admin` |
+| Password | `admin123` |
+
+---
+
+## 📁 Struktur Project
+
+```
+olahraga_ci4/
+├── app/
+│   ├── Controllers/
+│   │   ├── Home.php         # Landing page
+│   │   ├── Booking.php      # Booking & pembayaran
+│   │   ├── Admin.php        # Dashboard admin
+│   │   ├── Lapangan.php     # Kelola lapangan
+│   │   ├── Jadwal.php       # Jadwal & kalender
+│   │   └── Riwayat.php      # Riwayat & export
+│   ├── Models/
+│   │   ├── BookingModel.php
+│   │   └── LapanganModel.php
+│   ├── Views/
+│   │   ├── home/            # Landing page
+│   │   ├── booking/         # Form, bayar, status
+│   │   ├── dashboard/       # Admin dashboard
+│   │   ├── lapangan/        # CRUD lapangan
+│   │   ├── jadwal/          # Kalender jadwal
+│   │   ├── riwayat/         # Riwayat & PDF
+│   │   └── layout/          # Template admin
+│   ├── Libraries/
+│   │   └── EmailService.php # Notifikasi email
+│   └── Config/
+│       └── Routes.php
+└── public/
+    └── images/
+        └── qris.png         # Gambar QRIS
+```
+
+---
+
+## 📸 Screenshot
+
+> Coming soon
+
+---
+
+## 👨‍💻 Developer
+
+Dibuat oleh **Fajri** — BSI 2026
+
+---
+
+## 📄 License
+
+MIT License
