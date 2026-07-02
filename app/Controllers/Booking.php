@@ -46,6 +46,8 @@ class Booking extends BaseController
         $jamMulai      = $this->request->getPost('jam_mulai');
         $jamSelesai    = $this->request->getPost('jam_selesai');
         $jenisOlahraga = $this->request->getPost('jenis_olahraga');
+        $namaPemesan   = $this->request->getPost('nama_pemesan');
+        $email         = $this->request->getPost('email');
 
         return view('booking/form', [
             'title'             => 'Booking Lapangan',
@@ -56,6 +58,8 @@ class Booking extends BaseController
             'jam_mulai'         => $jamMulai,
             'jam_selesai'       => $jamSelesai,
             'jadwalTerpakai'    => $tanggal ? $this->getJadwalTerpakai($tanggal) : [],
+            'namaPemesan'       => $namaPemesan,
+            'emailPemesan'      => $email,
             'validation'        => service('validation'),
         ]);
     }
@@ -234,6 +238,11 @@ class Booking extends BaseController
 
         return redirect()->to('/book/status/' . $booking['kode_booking'])
             ->with('success', 'Bukti berhasil diunggah. Menunggu verifikasi admin.');
+    }
+
+    public function kebijakan()
+    {
+        return view('booking/kebijakan');
     }
 
     public function cekStatus()

@@ -58,25 +58,27 @@
         <form action="<?= base_url('/book/konfirmasi') ?>" method="post" id="bookingForm">
             <?= csrf_field() ?>
 
-            <!-- Input jam tersembunyi — diisi otomatis oleh JS -->
-            <input type="hidden" name="jam_mulai"  id="jam_mulai"  value="<?= old('jam_mulai',  $jam_mulai ?? '') ?>">
-            <input type="hidden" name="jam_selesai" id="jam_selesai" value="<?= old('jam_selesai', $jam_selesai ?? '') ?>">
+            <!-- Input tersembunyi — diisi otomatis oleh JS -->
+            <input type="hidden" name="jam_mulai"    id="jam_mulai"    value="<?= old('jam_mulai',    $jam_mulai ?? '') ?>">
+            <input type="hidden" name="jam_selesai"  id="jam_selesai"  value="<?= old('jam_selesai',  $jam_selesai ?? '') ?>">
+            <input type="hidden" name="_nama_pemesan" id="_nama_pemesan" value="">
+            <input type="hidden" name="_email"        id="_email"        value="">
 
             <!-- Step 1: Data Pemesan -->
             <h6 class="fw-bold mb-3"><span class="badge bg-primary me-2">1</span>Data Pemesan</h6>
             <div class="row g-3 mb-4">
                 <div class="col-md-6">
                     <label class="form-label fw-semibold">Nama Pemesan <span class="text-danger">*</span></label>
-                    <input type="text" name="nama_pemesan"
+                    <input type="text" name="nama_pemesan" id="namaPemesan"
                            class="form-control <?= $validation->hasError('nama_pemesan') ? 'is-invalid' : '' ?>"
-                           value="<?= old('nama_pemesan') ?>" placeholder="Nama lengkap">
+                           value="<?= old('nama_pemesan', $namaPemesan ?? '') ?>" placeholder="Nama lengkap">
                     <div class="invalid-feedback"><?= $validation->getError('nama_pemesan') ?></div>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
-                    <input type="email" name="email"
+                    <input type="email" name="email" id="emailPemesan"
                            class="form-control <?= $validation->hasError('email') ? 'is-invalid' : '' ?>"
-                           value="<?= old('email') ?>" placeholder="contoh@email.com">
+                           value="<?= old('email', $emailPemesan ?? '') ?>" placeholder="contoh@email.com">
                     <div class="invalid-feedback"><?= $validation->getError('email') ?></div>
                 </div>
             </div>

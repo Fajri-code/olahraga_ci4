@@ -15,6 +15,7 @@ $routes->get('/book/status/(:segment)', 'Booking::status/$1');
 $routes->post('/book/batal/(:segment)', 'Booking::batalUser/$1');
 $routes->get('/book/cek-status', 'Booking::cekStatus');
 $routes->post('/book/cek-status', 'Booking::hasilStatus');
+$routes->get('/book/kebijakan', 'Booking::kebijakan');
 $routes->get('/uploads/bukti_bayar/(:segment)', 'Booking::serveBukti/$1');
 $routes->get('/booking/slots', 'Booking::getSlotLapangan');
 

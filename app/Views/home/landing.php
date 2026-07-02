@@ -342,6 +342,7 @@
                 <ul class="list-unstyled small">
                     <li class="mb-1"><a href="<?= base_url('book') ?>" style="color:rgba(255,255,255,.5);text-decoration:none;">Buat Booking</a></li>
                     <li class="mb-1"><a href="<?= base_url('book/cek-status') ?>" style="color:rgba(255,255,255,.5);text-decoration:none;">Cek Status</a></li>
+                    <li class="mb-1"><a href="<?= base_url('book/kebijakan') ?>" style="color:rgba(255,255,255,.5);text-decoration:none;">Kebijakan Pembatalan</a></li>
                     <li class="mb-1"><a href="<?= base_url('login') ?>" style="color:rgba(255,255,255,.5);text-decoration:none;">Admin Login</a></li>
                 </ul>
             </div>
