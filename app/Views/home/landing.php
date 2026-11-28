@@ -97,6 +97,11 @@
                 <li class="nav-item"><a class="nav-link" href="#cara-booking">Cara Booking</a></li>
                 <li class="nav-item"><a class="nav-link" href="#fasilitas">Fasilitas</a></li>
                 <li class="nav-item">
+                    <a href="<?= base_url('member') ?>" class="nav-link text-warning fw-semibold">
+                        <i class="bi bi-award me-1"></i>Member Lapangan
+                    </a>
+                </li>
+                <li class="nav-item">
                     <a href="<?= base_url('book/cek-status') ?>" class="nav-link">
                         <i class="bi bi-ticket-perforated me-1"></i>Cek Status
                     </a>
@@ -123,8 +128,11 @@
                     <a href="<?= base_url('book') ?>" class="btn btn-hero">
                         <i class="bi bi-calendar-plus me-2"></i>Booking Sekarang
                     </a>
+                    <a href="<?= base_url('member') ?>" class="btn btn-outline-warning">
+                        <i class="bi bi-award me-2"></i>Gabung Member
+                    </a>
                     <a href="<?= base_url('book/cek-status') ?>" class="btn btn-hero-outline">
-                        <i class="bi bi-search me-2"></i>Cek Status Booking
+                        <i class="bi bi-search me-2"></i>Cek Status
                     </a>
                 </div>
 
@@ -210,6 +218,9 @@
                         </div>
                         <div class="price-from">Mulai dari</div>
                         <div class="fw-bold fs-5" style="color:<?= $color ?>;">Rp <?= number_format($s['harga_min'],0,',','.') ?>/jam</div>
+                        <div class="small text-success fw-semibold mt-1">
+                            <i class="bi bi-award-fill me-1"></i>Member: Rp <?= number_format(round($s['harga_min'] * 0.8),0,',','.') ?>/jam (Lebih Murah!)
+                        </div>
                         <a href="<?= base_url('book?jenis_olahraga='.urlencode($jenis)) ?>" class="btn btn-sm mt-3 w-100 fw-semibold"
                            style="background:<?= $bg ?>;color:<?= $color ?>;border:1.5px solid <?= $color ?>30;">
                             Lihat Jadwal & Booking

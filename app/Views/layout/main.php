@@ -101,9 +101,12 @@
             <i class="bi bi-geo-alt"></i> Lapangan
         </a>
 
-        <div class="menu-label">Booking</div>
+        <div class="menu-label">Booking & Membership</div>
         <a href="<?= base_url('booking') ?>" class="nav-link <?= uri_string() === 'booking' ? 'active' : '' ?>">
             <i class="bi bi-calendar-check"></i> Kelola Booking
+        </a>
+        <a href="<?= base_url('admin/member') ?>" class="nav-link <?= str_starts_with(uri_string(), 'admin/member') ? 'active' : '' ?>">
+            <i class="bi bi-award"></i> Kelola Member
         </a>
         <a href="<?= base_url('jadwal') ?>" class="nav-link <?= str_starts_with(uri_string(), 'jadwal') ? 'active' : '' ?>">
             <i class="bi bi-calendar3"></i> Jadwal Lapangan

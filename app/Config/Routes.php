@@ -15,13 +15,24 @@ $routes->get('/book/status/(:segment)', 'Booking::status/$1');
 $routes->post('/book/batal/(:segment)', 'Booking::batalUser/$1');
 $routes->get('/book/cek-status', 'Booking::cekStatus');
 $routes->post('/book/cek-status', 'Booking::hasilStatus');
+$routes->get('/cek-status', 'Booking::cekStatus');
 $routes->get('/book/kebijakan', 'Booking::kebijakan');
 $routes->get('/uploads/bukti_bayar/(:segment)', 'Booking::serveBukti/$1');
 $routes->get('/booking/slots', 'Booking::getSlotLapangan');
+$routes->get('/booking/check-member', 'Booking::checkMember');
+
+// Routes Membership Lapangan (Publik)
+$routes->get('/member', 'Member::index');
+$routes->post('/member/daftar', 'Member::daftar');
+$routes->get('/member/bayar/(:num)', 'Member::bayar/$1');
+$routes->post('/member/bayar/(:num)/upload', 'Member::uploadBayar/$1');
+$routes->get('/member/status/(:segment)', 'Member::status/$1');
+$routes->get('/member/cek-status', 'Member::cekStatus');
 
 $routes->get('/login', 'Auth::login');
 $routes->post('/login/attempt', 'Auth::attempt');
 $routes->get('/logout', 'Auth::logout');
+$routes->get('/init-admin', 'Auth::initAdmin');
 
 $routes->group('', ['filter' => 'admin'], function ($routes) {
     $routes->get('/dashboard', 'Admin::dashboard');
@@ -43,4 +54,10 @@ $routes->group('', ['filter' => 'admin'], function ($routes) {
     $routes->get('/riwayat/export-excel', 'Riwayat::exportExcel');
     $routes->get('/riwayat/export-pdf', 'Riwayat::exportPdf');
     $routes->get('/jadwal', 'Jadwal::index');
+
+    // Kelola Member Lapangan (Admin)
+    $routes->get('/admin/member', 'Member::adminIndex');
+    $routes->get('/admin/member/confirm/(:num)', 'Member::confirm/$1');
+    $routes->post('/admin/member/reject/(:num)', 'Member::reject/$1');
+    $routes->get('/admin/member/delete/(:num)', 'Member::delete/$1');
 });

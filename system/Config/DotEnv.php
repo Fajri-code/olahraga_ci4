@@ -60,8 +60,11 @@ class DotEnv
         }
 
         // Ensure the file is readable
-        if (! is_readable($this->path)) {
-            throw new InvalidArgumentException("The .env file is not readable: {$this->path}");
+        if (! is_readable($this->path) && ! ($fp = @fopen($this->path, 'r'))) {
+            throw new \InvalidArgumentException("The .env file is not readable: {$this->path}");
+        }
+        if (isset($fp) && is_resource($fp)) {
+            fclose($fp);
         }
 
         $vars = [];

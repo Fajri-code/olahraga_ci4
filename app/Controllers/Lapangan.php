@@ -47,10 +47,17 @@ class Lapangan extends BaseController
             return redirect()->back()->withInput();
         }
 
+        $hargaReguler = (int) $this->request->getPost('harga_per_jam');
+        $hargaMember  = $this->request->getPost('harga_member');
+        if (empty($hargaMember) || (int)$hargaMember <= 0) {
+            $hargaMember = (int) round($hargaReguler * 0.8);
+        }
+
         $this->lapanganModel->save([
             'nama_lapangan'  => $this->request->getPost('nama_lapangan'),
             'jenis_olahraga' => $this->request->getPost('jenis_olahraga'),
-            'harga_per_jam'  => $this->request->getPost('harga_per_jam'),
+            'harga_per_jam'  => $hargaReguler,
+            'harga_member'   => (int) $hargaMember,
             'status'         => $this->request->getPost('status')
         ]);
 
@@ -86,11 +93,18 @@ class Lapangan extends BaseController
             return redirect()->back()->withInput();
         }
 
+        $hargaReguler = (int) $this->request->getPost('harga_per_jam');
+        $hargaMember  = $this->request->getPost('harga_member');
+        if (empty($hargaMember) || (int)$hargaMember <= 0) {
+            $hargaMember = (int) round($hargaReguler * 0.8);
+        }
+
         $this->lapanganModel->save([
             'id_lapangan'    => $id,
             'nama_lapangan'  => $this->request->getPost('nama_lapangan'),
             'jenis_olahraga' => $this->request->getPost('jenis_olahraga'),
-            'harga_per_jam'  => $this->request->getPost('harga_per_jam'),
+            'harga_per_jam'  => $hargaReguler,
+            'harga_member'   => (int) $hargaMember,
             'status'         => $this->request->getPost('status')
         ]);
 

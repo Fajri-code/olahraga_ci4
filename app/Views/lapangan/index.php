@@ -16,7 +16,8 @@
                         <th>#</th>
                         <th>Nama Lapangan</th>
                         <th>Jenis Olahraga</th>
-                        <th>Harga/Jam</th>
+                        <th>Harga Reguler</th>
+                        <th>Harga Member</th>
                         <th>Status</th>
                         <th>Aksi</th>
                     </tr>
@@ -28,9 +29,15 @@
                         <?php foreach ($lapangan as $i => $row): ?>
                             <tr>
                                 <td><?= $i + 1 ?></td>
-                                <td><?= esc($row['nama_lapangan']) ?></td>
+                                <td><strong class="text-dark"><?= esc($row['nama_lapangan']) ?></strong></td>
                                 <td><?= esc($row['jenis_olahraga']) ?></td>
-                                <td>Rp <?= number_format($row['harga_per_jam'], 0, ',', '.') ?></td>
+                                <td>Rp <?= number_format($row['harga_per_jam'], 0, ',', '.') ?> <small class="text-muted">/jam</small></td>
+                                <td>
+                                    <?php $hMember = $row['harga_member'] ?: round($row['harga_per_jam'] * 0.8); ?>
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success fw-bold px-2 py-1">
+                                        Rp <?= number_format($hMember, 0, ',', '.') ?> /jam
+                                    </span>
+                                </td>
                                 <td>
                                     <span class="badge bg-<?= $row['status'] === 'Tersedia' ? 'success' : 'secondary' ?>">
                                         <?= esc($row['status']) ?>

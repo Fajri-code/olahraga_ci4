@@ -23,6 +23,7 @@
         .slot-pending   { background:#fef3c7; color:#92400e; border-color:#fcd34d; cursor:not-allowed; }
         .slot-verifying { background:#dbeafe; color:#1e40af; border-color:#93c5fd; cursor:not-allowed; }
         .slot-booked    { background:#fee2e2; color:#991b1b; border-color:#fca5a5; cursor:not-allowed; }
+        .slot-member    { background:#ede9fe; color:#5b21b6; border-color:#c4b5fd; cursor:not-allowed; font-weight:600; }
         .summary-box { background:#f8f9ff; border:1px solid #c7d2fe; border-radius:12px; }
         .slot-hint { font-size:.78rem; color:#6b7280; }
     </style>
@@ -49,9 +50,14 @@
             <h4 class="fw-bold mb-1"><i class="bi bi-dribbble me-2"></i>Sport Center</h4>
             <p class="mb-0 opacity-75">Futsal · Badminton · Mini Soccer</p>
         </div>
-        <a href="<?= base_url('book/cek-status') ?>" class="btn btn-light btn-sm">
-            <i class="bi bi-ticket-perforated me-1"></i> Cek Status Booking
-        </a>
+        <div class="d-flex gap-2">
+            <a href="<?= base_url('member') ?>" class="btn btn-warning btn-sm fw-semibold">
+                <i class="bi bi-award me-1"></i> Daftar Member (Diskon 25%)
+            </a>
+            <a href="<?= base_url('book/cek-status') ?>" class="btn btn-light btn-sm">
+                <i class="bi bi-ticket-perforated me-1"></i> Cek Status Booking
+            </a>
+        </div>
     </div>
 
     <div class="booking-card p-4">
@@ -122,15 +128,21 @@
             <!-- Jadwal Terpakai -->
             <?php if (! empty($jadwalTerpakai)): ?>
                 <div class="alert alert-warning py-2 mb-3">
-                    <div class="fw-semibold small mb-1"><i class="bi bi-clock-history me-1"></i>Sudah terpakai pada <?= esc($tanggal) ?>:</div>
+                    <div class="fw-semibold small mb-1"><i class="bi bi-clock-history me-1"></i>Sudah terpakai / terjadwal pada <?= esc($tanggal) ?>:</div>
                     <?php
                         $grouped = [];
                         foreach ($jadwalTerpakai as $j) { $grouped[$j['nama_lapangan']][] = $j; }
                     ?>
                     <?php foreach ($grouped as $namaLap => $slots): ?>
-                        <div class="small"><strong><?= esc($namaLap) ?>:</strong>
+                        <div class="small mb-1"><strong><?= esc($namaLap) ?>:</strong>
                             <?php foreach ($slots as $s): ?>
-                                <span class="badge bg-secondary ms-1"><?= substr($s['jam_mulai'],0,5) ?>–<?= substr($s['jam_selesai'],0,5) ?></span>
+                                <?php if (! empty($s['is_member'])): ?>
+                                    <span class="badge border ms-1" style="background:#ede9fe; color:#5b21b6; border-color:#c4b5fd !important;">
+                                        <i class="bi bi-award-fill text-warning me-1"></i><?= substr($s['jam_mulai'],0,5) ?>–<?= substr($s['jam_selesai'],0,5) ?> (<?= esc($s['status']) ?>)
+                                    </span>
+                                <?php else: ?>
+                                    <span class="badge bg-secondary ms-1"><?= substr($s['jam_mulai'],0,5) ?>–<?= substr($s['jam_selesai'],0,5) ?></span>
+                                <?php endif; ?>
                             <?php endforeach; ?>
                         </div>
                     <?php endforeach; ?>
@@ -153,12 +165,17 @@
 
                 <div class="row g-3 mb-4" id="lapanganList">
                     <?php foreach ($availableLapangan as $lp): ?>
+                        <?php 
+                            $hReguler = (int) $lp['harga_per_jam'];
+                            $hMember  = !empty($lp['harga_member']) ? (int)$lp['harga_member'] : (int)round($hReguler * 0.8);
+                        ?>
                         <div class="col-md-4">
                             <label class="lapangan-card p-3 d-block h-100 <?= old('id_lapangan') == $lp['id_lapangan'] ? 'selected' : '' ?>"
                                    for="lap-<?= $lp['id_lapangan'] ?>">
                                 <input type="radio" name="id_lapangan" id="lap-<?= $lp['id_lapangan'] ?>"
                                        value="<?= $lp['id_lapangan'] ?>"
-                                       data-harga="<?= $lp['harga_per_jam'] ?>"
+                                       data-harga="<?= $hReguler ?>"
+                                       data-harga-member="<?= $hMember ?>"
                                        data-nama="<?= esc($lp['nama_lapangan']) ?>"
                                        <?= old('id_lapangan') == $lp['id_lapangan'] ? 'checked' : '' ?>>
                                 <div class="d-flex justify-content-between align-items-start mb-2">
@@ -167,7 +184,12 @@
                                        style="display:<?= old('id_lapangan') == $lp['id_lapangan'] ? 'block' : 'none' ?>"></i>
                                 </div>
                                 <div class="text-muted small mb-2"><i class="bi bi-trophy me-1"></i><?= esc($lp['jenis_olahraga']) ?></div>
-                                <span class="price-badge">Rp <?= number_format($lp['harga_per_jam'], 0, ',', '.') ?>/jam</span>
+                                <div class="d-flex flex-column gap-1">
+                                    <span class="price-badge">Reguler: Rp <?= number_format($hReguler, 0, ',', '.') ?>/jam</span>
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success small text-start">
+                                        <i class="bi bi-award-fill me-1"></i>Member: Rp <?= number_format($hMember, 0, ',', '.') ?>/jam
+                                    </span>
+                                </div>
                             </label>
                         </div>
                     <?php endforeach; ?>
@@ -190,6 +212,27 @@
                         <span class="slot-hint"><span style="display:inline-block;width:12px;height:12px;background:#fef3c7;border:1.5px solid #fcd34d;border-radius:3px;"></span> Menunggu Bayar</span>
                         <span class="slot-hint"><span style="display:inline-block;width:12px;height:12px;background:#dbeafe;border:1.5px solid #93c5fd;border-radius:3px;"></span> Menunggu Verifikasi</span>
                         <span class="slot-hint"><span style="display:inline-block;width:12px;height:12px;background:#fee2e2;border:1.5px solid #fca5a5;border-radius:3px;"></span> Sudah Dibooking</span>
+                        <span class="slot-hint"><span style="display:inline-block;width:12px;height:12px;background:#ede9fe;border:1.5px solid #c4b5fd;border-radius:3px;"></span> Jadwal Rutin Member</span>
+                    </div>
+
+                    <!-- Box Klaim Harga Member -->
+                    <div class="card border-success border-opacity-50 p-3 mb-3 rounded-4" style="background:#f0fdf4;" id="memberClaimBox">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="form-label fw-bold small text-success mb-0">
+                                <i class="bi bi-award-fill me-1"></i>Punya Kartu Member? Klaim Harga Lebih Murah:
+                            </label>
+                            <a href="<?= base_url('member') ?>" target="_blank" class="small text-success text-decoration-none fw-semibold">
+                                Belum Member? Daftar <i class="bi bi-box-arrow-up-right"></i>
+                            </a>
+                        </div>
+                        <div class="input-group input-group-sm mt-2">
+                            <input type="text" id="inputKodeMember" class="form-control font-monospace" placeholder="Masukkan Kode Member (Contoh: MBR-2611-ABCD)">
+                            <button type="button" class="btn btn-success fw-semibold" onclick="verifikasiMember()">
+                                <i class="bi bi-check-circle me-1"></i>Terapkan
+                            </button>
+                        </div>
+                        <div id="memberFeedback" class="small mt-2" style="display:none;"></div>
+                        <input type="hidden" name="kode_member" id="appliedKodeMember" value="">
                     </div>
 
                     <!-- Ringkasan -->
@@ -200,8 +243,12 @@
                             <div class="col-5 text-muted">Tanggal</div><div class="col-7 fw-semibold" id="sumTanggal">-</div>
                             <div class="col-5 text-muted">Jam</div><div class="col-7 fw-semibold" id="sumJam">-</div>
                             <div class="col-5 text-muted">Durasi</div><div class="col-7 fw-semibold" id="sumDurasi">-</div>
+                            <div class="col-5 text-muted">Tarif per Jam</div><div class="col-7 fw-semibold" id="sumTarif">-</div>
                             <div class="col-12"><hr class="my-1"></div>
                             <div class="col-5 fw-bold">Total</div><div class="col-7 fw-bold text-primary fs-6" id="sumTotal">-</div>
+                            <div class="col-12 mt-1" id="sumHematWrap" style="display:none;">
+                                <div class="badge bg-success bg-opacity-25 text-success border border-success w-100 py-1" id="sumHemat">Hemat Rp 0</div>
+                            </div>
                         </div>
                     </div>
 
@@ -236,6 +283,8 @@
                     <tr><td class="text-muted">Tanggal</td><td class="fw-semibold" id="mTanggal">-</td></tr>
                     <tr><td class="text-muted">Jam</td><td class="fw-semibold" id="mJam">-</td></tr>
                     <tr><td class="text-muted">Durasi</td><td class="fw-semibold" id="mDurasi">-</td></tr>
+                    <tr><td class="text-muted">Tarif Sewa</td><td class="fw-semibold" id="mTarif">-</td></tr>
+                    <tr id="mHematRow" style="display:none;"><td class="text-success fw-semibold">Diskon Member</td><td class="fw-bold text-success" id="mHemat">-</td></tr>
                     <tr class="table-primary"><td class="fw-bold">Total</td><td class="fw-bold text-primary" id="mTotal">-</td></tr>
                 </table>
             </div>
@@ -251,10 +300,96 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-    let selectedId = null, selectedNama = null, selectedHarga = 0;
+    let selectedId = null, selectedNama = null, selectedHargaReguler = 0, selectedHargaMember = 0;
     let selectedSlots = []; // array of {jam, mulai, selesai}
+    let isMemberActive = false;
+    let memberData = null;
 
     function formatRp(n) { return 'Rp ' + Number(n).toLocaleString('id-ID'); }
+
+    function resetMemberClaim(reason) {
+        if (!isMemberActive && !document.getElementById('appliedKodeMember').value) return;
+        isMemberActive = false;
+        memberData = null;
+        document.getElementById('appliedKodeMember').value = '';
+        const fb = document.getElementById('memberFeedback');
+        if (reason) {
+            fb.style.display = 'block';
+            fb.className = 'small mt-2 text-warning fw-semibold';
+            fb.innerHTML = `<i class="bi bi-exclamation-triangle me-1"></i>${reason}`;
+        } else {
+            fb.style.display = 'none';
+        }
+        updateSummary();
+    }
+
+    document.getElementById('namaPemesan').addEventListener('input', () => resetMemberClaim('Data pemesan berubah. Silakan klik Terapkan ulang untuk memverifikasi kode member.'));
+    document.getElementById('emailPemesan').addEventListener('input', () => resetMemberClaim('Email pemesan berubah. Silakan klik Terapkan ulang untuk memverifikasi kode member.'));
+
+    function verifikasiMember() {
+        const kode = document.getElementById('inputKodeMember').value.trim();
+        const nama = document.getElementById('namaPemesan').value.trim();
+        const email = document.getElementById('emailPemesan').value.trim();
+        const tanggal = document.getElementById('tanggal').value;
+        const fb = document.getElementById('memberFeedback');
+
+        if (!nama || !email) {
+            fb.style.display = 'block';
+            fb.className = 'small mt-2 text-danger fw-semibold';
+            fb.innerHTML = '<i class="bi bi-x-circle me-1"></i>Isi Nama Pemesan dan Email di Step 1 terlebih dahulu untuk mencocokkan pemilik kartu member.';
+            isMemberActive = false;
+            document.getElementById('appliedKodeMember').value = '';
+            updateSummary();
+            return;
+        }
+
+        if (!kode) {
+            fb.style.display = 'block';
+            fb.className = 'small mt-2 text-danger';
+            fb.innerHTML = '<i class="bi bi-x-circle me-1"></i>Masukkan kode member terlebih dahulu.';
+            isMemberActive = false;
+            document.getElementById('appliedKodeMember').value = '';
+            updateSummary();
+            return;
+        }
+
+        fb.style.display = 'block';
+        fb.className = 'small mt-2 text-muted';
+        fb.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Memverifikasi kode member...';
+
+        const params = new URLSearchParams({
+            kode: kode,
+            nama_pemesan: nama,
+            email: email,
+            tanggal: tanggal
+        });
+
+        fetch(`<?= base_url('/booking/check-member') ?>?${params.toString()}`)
+            .then(r => r.json())
+            .then(res => {
+                if (res.valid) {
+                    isMemberActive = true;
+                    memberData = res;
+                    document.getElementById('appliedKodeMember').value = res.kode;
+                    fb.className = 'small mt-2 text-success fw-semibold';
+                    fb.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i>${res.message} (${res.nama_lengkap})`;
+                } else {
+                    isMemberActive = false;
+                    memberData = null;
+                    document.getElementById('appliedKodeMember').value = '';
+                    fb.className = 'small mt-2 text-danger fw-semibold';
+                    fb.innerHTML = `<i class="bi bi-x-circle-fill me-1"></i>${res.message}`;
+                }
+                updateSummary();
+            })
+            .catch(() => {
+                isMemberActive = false;
+                document.getElementById('appliedKodeMember').value = '';
+                fb.className = 'small mt-2 text-danger';
+                fb.innerHTML = '<i class="bi bi-exclamation-triangle me-1"></i>Gagal memverifikasi ke server.';
+                updateSummary();
+            });
+    }
 
     function updateSummary() {
         const tanggal = document.getElementById('tanggal').value;
@@ -274,7 +409,11 @@
         const mulai   = selectedSlots[0].mulai;
         const selesai = selectedSlots[selectedSlots.length - 1].selesai;
         const durasi  = selectedSlots.length;
-        const total   = durasi * selectedHarga;
+
+        const tarifDipakai = isMemberActive ? selectedHargaMember : selectedHargaReguler;
+        const total        = durasi * tarifDipakai;
+        const totalReguler = durasi * selectedHargaReguler;
+        const hemat        = totalReguler - total;
 
         document.getElementById('jam_mulai').value   = mulai;
         document.getElementById('jam_selesai').value = selesai;
@@ -283,7 +422,22 @@
         document.getElementById('sumTanggal').textContent  = tanggal;
         document.getElementById('sumJam').textContent      = mulai + ' – ' + selesai;
         document.getElementById('sumDurasi').textContent   = durasi + ' jam';
+
+        if (isMemberActive) {
+            document.getElementById('sumTarif').innerHTML = `<span class="badge bg-success">Member: ${formatRp(selectedHargaMember)}</span> <del class="text-muted ms-1">${formatRp(selectedHargaReguler)}</del>`;
+        } else {
+            document.getElementById('sumTarif').textContent = formatRp(selectedHargaReguler) + ' / jam';
+        }
+
         document.getElementById('sumTotal').textContent    = formatRp(total);
+
+        const hematWrap = document.getElementById('sumHematWrap');
+        if (isMemberActive && hemat > 0) {
+            hematWrap.style.display = 'block';
+            document.getElementById('sumHemat').textContent = `🎉 Hemat ${formatRp(hemat)} dengan Tarif Member!`;
+        } else {
+            hematWrap.style.display = 'none';
+        }
 
         box.style.display = 'block';
         btn.style.display = 'flex';
@@ -300,11 +454,12 @@
             this.querySelector('.check-icon').style.display = 'block';
 
             const radio = this.querySelector('input[type=radio]');
-            radio.checked  = true;
-            selectedId     = radio.value;
-            selectedNama   = radio.dataset.nama;
-            selectedHarga  = parseFloat(radio.dataset.harga);
-            selectedSlots  = [];
+            radio.checked         = true;
+            selectedId            = radio.value;
+            selectedNama          = radio.dataset.nama;
+            selectedHargaReguler  = parseFloat(radio.dataset.harga) || 0;
+            selectedHargaMember   = parseFloat(radio.dataset.hargaMember) || (selectedHargaReguler * 0.8);
+            selectedSlots         = [];
             updateSummary();
             loadSlot();
         });
@@ -382,16 +537,30 @@
         const tanggal = document.getElementById('tanggal').value;
         if (!radio || selectedSlots.length === 0) return;
         selectedSlots.sort((a, b) => a.mulai.localeCompare(b.mulai));
-        const mulai   = selectedSlots[0].mulai;
-        const selesai = selectedSlots[selectedSlots.length - 1].selesai;
-        const durasi  = selectedSlots.length;
-        const total   = durasi * selectedHarga;
+        const mulai        = selectedSlots[0].mulai;
+        const selesai      = selectedSlots[selectedSlots.length - 1].selesai;
+        const durasi       = selectedSlots.length;
+        const tarifDipakai = isMemberActive ? selectedHargaMember : selectedHargaReguler;
+        const total        = durasi * tarifDipakai;
+        const totalReguler = durasi * selectedHargaReguler;
+        const hemat        = totalReguler - total;
+
         document.getElementById('mNama').textContent     = document.querySelector('input[name=nama_pemesan]').value || '-';
         document.getElementById('mEmail').textContent    = document.querySelector('input[name=email]').value || '-';
         document.getElementById('mLapangan').textContent = selectedNama;
         document.getElementById('mTanggal').textContent  = tanggal;
         document.getElementById('mJam').textContent      = mulai + ' – ' + selesai;
         document.getElementById('mDurasi').textContent   = durasi + ' jam';
+
+        if (isMemberActive) {
+            document.getElementById('mTarif').innerHTML = `<span class="badge bg-success">Member: ${formatRp(selectedHargaMember)}/jam</span>`;
+            document.getElementById('mHematRow').style.display = 'table-row';
+            document.getElementById('mHemat').textContent = `- ${formatRp(hemat)} (${formatRp(hemat)} Lebih Murah!)`;
+        } else {
+            document.getElementById('mTarif').textContent = formatRp(selectedHargaReguler) + ' / jam';
+            document.getElementById('mHematRow').style.display = 'none';
+        }
+
         document.getElementById('mTotal').textContent    = formatRp(total);
     });
 

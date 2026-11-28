@@ -29,9 +29,15 @@
                                value="<?= old('jenis_olahraga', $lapangan['jenis_olahraga'] ?? '') ?>">
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">Harga per Jam (Rp)</label>
+                        <label class="form-label fw-semibold">Harga Reguler per Jam (Rp) <span class="text-danger">*</span></label>
                         <input type="number" class="form-control" name="harga_per_jam"
-                               value="<?= old('harga_per_jam', $lapangan['harga_per_jam'] ?? '') ?>">
+                               value="<?= old('harga_per_jam', $lapangan['harga_per_jam'] ?? '') ?>" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Harga Khusus Member per Jam (Rp) <span class="badge bg-success">Lebih Murah</span></label>
+                        <input type="number" class="form-control" name="harga_member"
+                               value="<?= old('harga_member', $lapangan['harga_member'] ?? '') ?>" placeholder="Kosongkan untuk otomatis 80% dari harga reguler">
+                        <div class="form-text small text-muted">Tarif spesial untuk pelanggan member. Otomatis terhitung jika dikosongkan.</div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Status</label>
